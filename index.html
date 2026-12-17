@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Madia</title>
+<meta name="claude:search" content="Madia è una scheda tecnica per impasti di pizza: scrivi panetti, idratazione, ore, frigo e temperatura e ottieni dosi in grammi con le percentuali del panettiere, il lievito e il piano dei tempi. Ha strumenti per quando cambi i piani (devo uscire, frigo a metà appretto, margini), un miscelatore di farine e un archivio delle schede con l'esito della pizza. Stile bianco e nero da scheda di laboratorio, con un solo arancio.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--ink2:#555;--rule:#ccc;--acc:#D63C00;--accbg:#FFF1EA;--off:#999}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-madia=light]){color-scheme:dark;--bg:#121212;--ink:#EDEDED;--ink2:#A3A3A3;--rule:#3A3A3A;--acc:#FF6A2B;--accbg:#2A1910;--off:#6A6A6A}}
+:root[data-theme=dark]:not([data-madia=light]),:root[data-madia=dark]{color-scheme:dark;--bg:#121212;--ink:#EDEDED;--ink2:#A3A3A3;--rule:#3A3A3A;--acc:#FF6A2B;--accbg:#2A1910;--off:#6A6A6A}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+.m{font-family:'IBM Plex Mono',ui-monospace,monospace}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap,#out{display:flex;flex-direction:column;gap:18px}.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+</style>
+</head>
+<body>
+<style>
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.hd h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1}
+.eb{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--ink2);background:none;border:0;padding:0;text-align:left}
+button.eb{text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.bx{border:1.5px solid var(--ink);border-radius:0;background:var(--bg);min-height:44px;min-width:44px;padding:0 12px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;display:inline-grid;place-items:center}
+.bx.ic{padding:0}
+.bx.full{width:100%;min-height:52px;background:var(--ink);color:var(--bg);font-weight:700;letter-spacing:.5px}
+.bx.line{width:100%;min-height:52px}
+.acts{display:flex;gap:6px}
+@media (max-width:360px){.hd h1{font-size:30px}.hd .bx{padding:0 8px;font-size:12px}.eb{letter-spacing:.3px}}
+button.foot{flex-wrap:nowrap;align-items:center}button.foot span:first-child{flex:1}
+h2.s{margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;letter-spacing:1px}
+.g3,.g2{display:grid;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c{border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:7px 9px 8px;display:flex;flex-direction:column;background:var(--bg);text-align:left;border-top:0;border-left:0;border-radius:0}
+.c.span{grid-column:1/-1}
+.c>span,.c>small{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);letter-spacing:.3px}
+.c input,.c b{border:0;padding:0;background:transparent;font-size:18px;font-weight:500;width:100%;line-height:1.3}
+.c input::placeholder{color:var(--off)}
+.c input:focus{outline:0}.c:focus-within{background:var(--accbg)}
+.c small{font-size:10px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{border-top:1.5px solid var(--ink)}
+.tr{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.tr.th{padding:6px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)}
+.tr.last{border-bottom:3px solid var(--ink)}
+.tr.hi{background:var(--accbg);padding-inline:6px}
+.tr .r{text-align:right}
+.p3{grid-template-columns:1fr 56px 84px}
+.t3{grid-template-columns:76px 1fr 74px}
+.k2{grid-template-columns:1fr auto}
+.big{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:700}
+.sm{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2)}
+.ac{color:var(--acc)}
+.foot{display:flex;justify-content:space-between;gap:8px;padding:8px 0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.note{margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2);border:1.5px dashed var(--off);padding:10px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.warn{margin:0;border:1.5px solid var(--acc);background:var(--accbg);padding:10px;font-size:14px;line-height:1.45}
+.warn b{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--acc);display:block;margin-bottom:2px}
+.help{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+.help b{color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid var(--ink)}
+.seg button{border:0;border-right:1.5px solid var(--ink);border-radius:0;min-height:46px;background:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 6px;line-height:1.2}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg.two button{text-align:left;padding:10px;font-family:'IBM Plex Sans',sans-serif}
+.seg.two b{display:block;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.seg.two span{font-size:12px;opacity:.8}
+.lk{display:grid;grid-template-columns:40px 1fr 20px;gap:6px;align-items:center;padding:13px 0;border:0;border-bottom:1px solid var(--rule);background:none;width:100%;text-align:left;border-radius:0}
+.lk:last-child{border-bottom:1.5px solid var(--ink)}
+.lk>.m:first-child{font-size:13px;font-weight:700;color:var(--acc)}
+.lk b{display:block;font-size:17px}
+.lk small{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2)}
+.ov{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;overscroll-behavior:contain}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:3px solid var(--ink)}
+.row>span{font-size:15px}
+.row small{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)}
+.row .seg{flex:none}
+.row .c{border:1.5px solid var(--ink);width:110px;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{border:1.5px solid var(--ink);border-radius:0;background:var(--bg);min-height:44px;padding:0 10px;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.tags button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+textarea{width:100%;min-height:90px;border:1.5px solid var(--ink);border-radius:0;background:var(--bg);padding:10px;font-size:16px;resize:vertical}
+.ar{border-bottom:1px solid var(--rule);padding:12px 0;display:flex;flex-direction:column;gap:6px}
+.ar:last-child{border-bottom:3px solid var(--ink)}
+.ar .tg{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;border:1.5px solid var(--ink);padding:1px 5px;margin-right:4px;display:inline-block;margin-top:3px}
+.ar .tg.ok{background:var(--ink);color:var(--bg)}
+.mx{display:grid;grid-template-columns:1fr 70px 80px 44px;border-left:1.5px solid var(--ink);border-top:1.5px solid var(--ink)}
+.mx .c{min-height:56px}
+.mx .del{border:0;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);border-radius:0;background:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:18px}
+.bar{display:flex;height:10px;gap:2px;margin:8px 0}
+.bar i{display:block;background:var(--ink)}
+.bar i:nth-child(2n){background:var(--acc)}
+.bar i:nth-child(3n){background:var(--off)}
+</style>
+<div id="app"></div>
+<script>
+{
+/* ============ costanti (dall'app della Confraternita e dalle prove fatte) ============ */
+const STY={
+ napoletana:{n:'Napoletana',idro:60,salt:50,fat:0,w:250,H:10,tray:false,plat:430,ciel:470,t0:75},
+ contemporanea:{n:'Contemporanea',idro:70,salt:50,fat:0,w:270,H:24,tray:false,plat:420,ciel:450,t0:100},
+ romana:{n:'Romana',idro:57,salt:50,fat:60,w:190,H:24,tray:false,plat:340,ciel:360,t0:90},
+ teglia:{n:'Teglia',idro:80,salt:30,fat:50,w:750,H:24,tray:true,plat:280,ciel:300,t0:170},
+ padellino:{n:'Padellino',idro:65,salt:50,fat:40,w:280,H:8,tray:true,plat:280,ciel:300,t0:165}
+};
+const OVENS={casa:'Casa',pietra:'Pietra',elettrico:'Fornetto',legna:'Legna'};
+const METH={mano:{n:'A mano',f:4,d:'a mano, con le pieghe'},planetaria:{n:'Planet.',f:9,d:'in planetaria, poi riposo'},spirale:{n:'Spirale',f:14,d:'a spirale, poi riposo'}};
+const TRAY=3.6654; // teglia e padellino: dose ×3,6654 come la Confraternita
+const DRY=3.3;     // secco = fresco ÷ 3,3 come la Confraternita
+const STRONG=80;   // oltre W consigliata + 80 la farina è troppo forte
+const W_H=[[6,150],[8,180],[10,200],[16,250],[26,280],[40,310],[56,340],[80,370],[100,400]]; // ore equivalenti → W
+const W_I=[[58,150],[62,200],[67,250],[70,280],[74,310],[78,340],[82,370],[85,400]];          // idratazione → W
+const TAGS=['PERFETTA','TENACE','MOLLE','SGONFIA','POCO ALVEOLO','APPICCICOSA','ACIDA','CRUDA SOTTO','BRUCIATA'];
+
+/* ============ aiuti ============ */
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const nf=(x,d=0)=>Number(x).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=h=>{const ng=h<0;h=Math.abs(h);let a=Math.floor(h+1e-9),m=Math.round((h-a)*60);if(m===60){a++;m=0}return (ng?'−':'')+(a?a+'\u00a0h'+(m?'\u00a0'+String(m).padStart(2,'0'):''):m+'\u00a0min')}; // durata: 1 h 30, 45 min
+const fH=h=>{const a=Math.floor(h+1e-6),m=Math.round((h-a)*60);return m?(a?a+' h ':'')+m+' min':a+' h'};
+const hv=v=>String(Math.round(v*100)/100).replace('.',','); // ore in un campo: 24 oppure 20,5
+const linT=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let j=1;j<t.length;j++)if(x<=t[j][0]){const[a,b]=t[j-1],[c,d]=t[j];return b+(d-b)*(x-a)/(c-a)}return t[t.length-1][1]};
+const inv=t=>t.map(([a,b])=>[b,a]);
+const q4=x=>Math.floor(x*4+1e-9)/4;
+const tauOf=m=>clamp(1.7*Math.sqrt(m/1500),.4,4); // ore: quanto ci mette una massa a seguire la temperatura
+
+/* ============ stato ============ */
+const DEF={st:'contemporanea',n:4,w:270,idro:70,salt:50,fat:0,H:24,Fm:'auto',F:18,T:20,myW:0,at:'',tw:0,
+ calc:'conf',rin:'massa',oven:'elettrico',tmax:250,emax:500,ft:4,meth:'mano',split:'prop',fout:3.5,scale:1,theme:'auto',
+ gp:'app',ge:1,gx:3,no:1};
+const FD={ // campi da scrivere: limiti e formato
+ n:{lo:1,hi:40,int:1},w:{lo:80,hi:2000,int:1},idro:{lo:45,hi:95,int:1},salt:{lo:0,hi:80,int:1},fat:{lo:0,hi:150,int:1},
+ H:{lo:2,hi:96,h:1},F:{lo:0,hi:92,h:1,auto:1},T:{lo:12,hi:34,int:1},myW:{lo:120,hi:450,int:1,auto:1},tw:{lo:2,hi:45,int:1,auto:1},at:{clock:1,auto:1},
+ tmax:{lo:200,hi:320,int:1},emax:{lo:250,hi:550,int:1},ft:{lo:1,hi:10,int:1},fout:{lo:2,hi:8,h:1},
+ ge:{lo:0,hi:48,h:1},gx:{lo:.25,hi:24,h:1}};
+const ENUM={st:Object.keys(STY),Fm:['auto','man'],calc:['conf','real'],rin:['massa','panetti'],oven:Object.keys(OVENS),meth:Object.keys(METH),split:['prop','stg'],theme:['auto','light','dark'],gp:['pu','fr','app','ok']};
+const KEY='madia.v1',AKEY='madia.archivio',MKEY='madia.miscela';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function clean(o){const s={...DEF,...(o&&typeof o==='object'?o:{})};
+ for(const k in DEF)if(typeof s[k]!==typeof DEF[k]||(typeof s[k]==='number'&&!isFinite(s[k])))s[k]=DEF[k];
+ for(const k in ENUM)if(!ENUM[k].includes(s[k]))s[k]=DEF[k];
+ if(![1,.1,.01].includes(s.scale))s.scale=1;
+ for(const k in FD){const f=FD[k];if(f.clock){if(!/^\d\d:\d\d$/.test(s[k]))s[k]='';continue}
+  if(f.auto&&s[k]===0&&k!=='F')continue;s[k]=clamp(s[k],f.lo,f.hi);if(f.int)s[k]=Math.round(s[k])}
+ s.no=Math.max(1,Math.round(s.no));return s}
+let S=clean(load(KEY,{}));
+let A=load(AKEY,[]);if(!Array.isArray(A))A=[];A=A.filter(x=>x&&typeof x==='object'&&x.s);
+let M=load(MKEY,null);if(!M||!Array.isArray(M.rows)||M.rows.length<2)M={rows:[{n:'00 debole',w:180,g:500},{n:'Manitoba',w:380,g:500}],target:280};
+M.rows=M.rows.slice(0,6).map(r=>({n:String(r.n||'').slice(0,30),w:clamp(+r.w||0,0,500),g:clamp(+r.g||0,0,20000)}));
+const save=()=>put(KEY,S);
+const UI={v:null,es:{tags:[],nota:''},del:null,bk:null};
+
+/* ============ il piano ============ */
+const Fmax=()=>Math.max(0,S.H-S.fout);
+const Fe=()=>S.Fm==='auto'?(S.H<10?0:Math.floor(Fmax()*2)/2):Math.min(S.F,q4(Fmax()));
+function plan(){const st=STY[S.st],F=Fe(),rest=S.H-.5,q=x=>Math.max(.25,Math.round(x*4)/4),ap=st.tray?'In teglia e appretto':'Staglio e appretto';
+ const ph=[{k:'mix',n:'Impasto',d:METH[S.meth].d,h:.5,env:'room'}];
+ if(F){const r=rest-F,pu=q(clamp(r*.35,.5,2));
+  ph.push({k:'pu',n:'Puntata',d:'a temperatura ambiente',h:pu,env:'room'},{k:'fr',n:'Frigo',d:`contenitore chiuso, ${S.ft}°`,h:F,env:'fr'},{k:'app',n:ap,d:'fuori dal frigo, coperti',h:q(r-pu),env:'room'})}
+ else{const pu=S.split==='stg'?Math.min(S.H<6?1:2,Math.max(.25,rest-.5)):q(rest*.55);
+  ph.push({k:'pu',n:'Puntata',d:S.split==='stg'?'a temperatura ambiente (STG)':'a temperatura ambiente',h:pu,env:'room'},{k:'app',n:ap,d:st.tray?'in teglia, coperta':'panetti coperti',h:q(rest-pu),env:'room'})}
+ return {ph,F}}
+
+/* ============ il motore: uno solo ============
+   Il lievito lavora 1 alla temperatura della stanza e 0,1 a 4° (come la formula della Confraternita),
+   esponenziale in mezzo: rate(T) = 0,1^((stanza−T)/(stanza−4)).
+   sim() somma le ore equivalenti di una sequenza di fasi (stanza o frigo). Con curves la temperatura
+   dell'impasto segue quella attorno con la sua lentezza (tau, più lenta per le masse grandi); senza, salta subito. */
+const rate=T=>Math.pow(.1,(S.T-T)/(S.T-4));
+function sim(segs,T0,curves,ft=S.ft){let e=0,T=T0;
+ for(const s of segs){const Te=s.env==='fr'?ft:S.T;
+  if(!curves){T=Te;e+=rate(Te)*s.h;continue}
+  for(let t=0;t<s.h-1e-9;t+=1/60){const d=Math.min(1/60,s.h-t);T=Te+(T-Te)*Math.exp(-d/s.tau);e+=rate(T)*d}}
+ return {e,T}}
+const run=(s,env,h,tau)=>{const x=sim([{env,h,tau}],s.T,true);return {e:s.e+x.e,T:x.T}};
+// al ritorno: fuori finché torna stendibile (circa 16°) ed è pronto
+function warm(s,tau,E){let t=0,{e,T}=s;const T16=Math.min(16,S.T-1);while(t<24&&(T<T16||e<E)){T=S.T+(T-S.T)*Math.exp(-(1/60)/tau);e+=rate(T)/60;t+=1/60}return {t,o:e-E}}
+
+function calc(){
+ const st=STY[S.st],k=1+S.idro/100*(1+(S.salt+S.fat)/1000),n=S.n,w=S.w,tot=n*w,flour=tot/k,water=flour*S.idro/100,salt=water*S.salt/1000,fat=water*S.fat/1000;
+ const P=plan(),F=P.F,c=S.H-(1-rate(S.ft))*F; // ore equivalenti come la Confraternita (a 4°: H − 0,9 F)
+ const fr=METH[S.meth].f,Tgo=F>=4?22:c<=6?25:23,Twa=clamp(Math.round(3*Tgo-2*S.T-fr),2,38),Tw=S.tw||Twa,Td=S.tw?Math.round((S.tw+2*S.T+fr)/3):Tgo;
+ const mIn=S.rin==='panetti'?w:tot,tP=tauOf(tot),tF=tauOf(mIn),tB=tauOf(w),tA=(tF+tB)/2;
+ const segs=P.ph.map(p=>({env:p.env,h:p.h,tau:p.k==='fr'?tF:p.k==='app'?tA:tP}));
+ let ce=c;
+ if(S.calc==='real'&&F){const ref=sim([{env:'room',h:2.5,tau:tauOf(1500)},{env:'fr',h:18,tau:tauOf(1500)},{env:'room',h:3.5,tau:(tauOf(1500)+tauOf(270))/2}],22,true,4).e;
+  ce=sim(segs,Td,true).e*7.8/ref} // tarato: il caso tipico dà la stessa dose della formula
+ const i=S.idro,h=(st.tray?TRAY:1)*2520*(1+S.salt/200)*(1+S.fat/300)/((4.2*i-80-.0305*i*i)*Math.pow(S.T,2.5)*Math.pow(Math.max(ce,1),1.2));
+ const fresh=flour*h,hEq=(S.H-F)+.4*F,Wh=linT(W_H,hEq),Wi=linT(W_I,S.idro),W=Math.max(150,Math.round(Math.max(Wh,Wi)/10)*10);
+ const end=sim(segs,Td,true); // per gli strumenti: dove arriva l'impasto seguendo il piano
+ return {st,flour,water,salt,fat,tot,n,w,F,c,ce,Tw,Twa,Td,Tgo,fresh,dry:fresh/DRY,pct:h*100,W,Wby:Wi>Wh+5?'conta l\'acqua':'contano le ore',ph:P.ph,segs,E:end.e,Tend:end.T,tP,tF,tA,tB,oven:oven(st,w),clock:clockOf(P.ph)}}
+
+function oven(st,w){const o=S.oven;let p,c,how,note='';
+ if(o==='casa'){p=st.tray?S.tmax:S.tmax-20;c=S.tmax;how=st.tray?'Statico al massimo, ripiano più basso: a metà cottura sali di un ripiano.':'Leccarda rovesciata sul ripiano basso, statico al massimo per 30 minuti. Inforna e negli ultimi 2 minuti grill.'}
+ else if(o==='pietra'){p=st.tray?S.tmax:S.tmax+20;c=S.tmax+30;how=st.tray?'Teglia direttamente sulla pietra: il fondo diventa croccante.':'Pietra o acciaio sul penultimo ripiano, statico al massimo per 45–60 minuti, poi grill acceso anche durante la cottura.'}
+ else if(o==='elettrico'){p=Math.min(st.plat,S.emax);c=Math.min(st.ciel,S.emax);how=st.tray?'Teglia o padellino sulla pietra, cielo più basso della platea.':'Aspetta che la pietra arrivi in temperatura (col termometro a infrarossi), poi inforna e gira la pizza a metà.'}
+ else{p=st.plat;c=st.ciel;how=st.tray?'Teglia a metà forno, girandola ogni tanto.':st.plat>=400?'Girala ogni 20 secondi verso la fiamma.':'Fiamma più bassa: deve cuocere senza bruciare.'}
+ const t=st.t0*Math.pow(430/p,2.7)*Math.pow(w/(st.tray?750:250),st.tray?.35:.15);
+ if(st.plat>=400&&p<st.plat-60)note=`La ${st.n.toLowerCase()} vorrebbe la platea sui ${st.plat}°: così verrà più biscottata e meno morbida.`;
+ return {p:Math.round(p/10)*10,c:Math.round(c/10)*10,t,how,note}}
+const fS=s=>s<60?Math.round(s)+'″':Math.floor(s/60)+'′'+String(Math.round(s%60)).padStart(2,'0')+'″';
+
+// orari: se scrivi a che ora infornare, il piano finisce lì (la prima volta possibile da adesso)
+function clockOf(ph){if(!S.at)return null;const sum=ph.reduce((a,p)=>a+p.h,0),[a,b]=S.at.split(':').map(Number),now=new Date();
+ let t=new Date(now);t.setHours(a,b,0,0);while(t.getTime()<now.getTime()+(sum-.5)*36e5)t=new Date(t.getTime()+864e5);
+ return {end:t,start:new Date(t.getTime()-sum*36e5)}}
+const two=n=>String(n).padStart(2,'0');
+const clk=d=>two(d.getHours())+':'+two(d.getMinutes());
+const dayOf=d=>{const a=new Date();a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);const n=Math.round((b-a)/864e5);
+ return n===0?'oggi':n===1?'domani':n===2?'dopodomani':n===-1?'ieri':b.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})};
+const at=(r,h)=>new Date(r.clock.end.getTime()+h*36e5);
+
+/* ============ la farina ============ */
+function hLim(r){if(!S.myW)return {};const hEq=(S.H-r.F)+.4*r.F,k=S.H/Math.max(hEq,.1),capH=linT(inv(W_H),S.myW),minEq=S.myW-STRONG>W_H[0][1]?linT(inv(W_H),S.myW-STRONG):0;
+ return {max:Math.floor(capH*k*2)/2,min:minEq?Math.ceil(minEq*k*2)/2:0,imin:S.myW-STRONG>W_I[0][1]?linT(inv(W_I),S.myW-STRONG):0}}
+function flourCheck(r){const myW=S.myW;if(!myW)return [];const hEq=(S.H-r.F)+.4*r.F,capH=linT(inv(W_H),myW),capI=linT(inv(W_I),myW),out=[];
+ if(myW<r.W-15){
+  if(hEq>capH+.5){const Hmax=Math.floor(S.H*capH/hEq*2)/2;out.push(`Le ore sono troppe per W ${myW}: ne regge circa ${fH(Math.round(capH*2)/2)} equivalenti, qui sono ${fH(Math.round(hEq*2)/2)}. Il glutine cede prima della stesura: i panetti si allargano invece di crescere, il cornicione resta basso e può sapere di acido. Scendi verso ${fH(Math.max(2,Hmax))} in tutto, o metti più ore in frigo.`)}
+  if(S.idro>capI+1)out.push(`L'acqua è troppa per W ${myW}: ne assorbe bene fino al ${Math.round(capI)}%, qui sei al ${S.idro}%. L'impasto resta colloso, in stesura si strappa e in cottura si appiattisce. Scendi verso il ${Math.floor(capI)}%.`);
+  if(!out.length)out.push(`W ${myW} è appena sotto il consigliato: si fa, ma pirla bene e non allungare i tempi.`)}
+ else if(myW>r.W+STRONG){const L=hLim(r),opt=[];
+  if(L.min&&L.min<=96&&L.min>S.H)opt.push(`allunga verso ${fH(L.min)} in tutto`);
+  if(L.imin&&L.imin<=80&&L.imin>S.idro+1)opt.push(`alza l'acqua verso il ${Math.ceil(L.imin)}%`);
+  const x=(r.W+15-165)/(myW-165);if(x>=.25)opt.push(`usane circa il ${Math.round(x*10)*10}% insieme a una 00 debole (W 150–180)`);
+  if(!opt.length)opt.push('per questo impasto è troppo forte anche in miscela: meglio un\'altra farina');
+  out.push(`W ${myW} è più forte di quanto servano queste ore e quest'acqua (consigliata W ${r.W}–${r.W+30}). Il glutine non ha il tempo di rilassarsi: l'impasto resta tenace, in stesura si ritira e la pizza viene più gommosa. Per sfruttarla: ${opt.join(', oppure ')}.`)}
+ return out}
+
+/* ============ gli strumenti, tutti dallo stesso motore ============
+   Avanzamento del lievito = (ore equivalenti / quelle del piano)^1,2: a fine appretto vale 1.
+   Ottimo fino a 1,12, regge fino a 1,3, stendibile da 0,85 (una farina più forte del consigliato regge di più). */
+function tol(r){const f=S.myW?clamp(S.myW/r.W,.75,1.3):1,ex=p=>r.E*(Math.pow(1+p*f,1/1.2)-1);return {best:ex(.12),max:ex(.3)}}
+function prefix(r,k,el){const i=r.ph.findIndex(p=>p.k===k),segs=r.segs.slice(0,i).concat([{...r.segs[i],h:el}]);return sim(segs,r.Td,true)}
+const glCap=r=>S.myW?Math.max(0,hLim(r).max-S.H):24;
+function margins(r){const L=tol(r),endS={e:r.E,T:r.Tend},out={};
+ // tardare fuori
+ let s=endS,t=0;out.lateB=0;out.lateM=0;
+ while(t<8){s=run(s,'room',.25,r.tB);t+=.25;if(s.e-r.E<=L.best)out.lateB=t;if(s.e-r.E<=L.max)out.lateM=t;else break}
+ // stendere in anticipo
+ const app=r.ph[r.ph.length-1],T16=Math.min(16,S.T-1);out.early=0;out.earlyB=0;
+ for(let x=.25;x<app.h-.01;x+=.25){const p=prefix(r,'app',app.h-x),P=Math.pow(p.e/r.E,1.2);if(p.T<T16||P<.85)break;out.early=x;if(P>=.93)out.earlyB=x}
+ // tardare in frigo, prima dell'appretto
+ out.more=0;if(r.F){const cap=Math.min(24,glCap(r));for(let x=.5;x<=cap+1e-9;x+=.5){const sg=r.segs.map((g,j)=>r.ph[j].k==='fr'?{...g,h:g.h+x}:g);if(sim(sg,r.Td,true).e-r.E<=L.best)out.more=x;else break}}
+ // pronto ma non inforni: in frigo, poi fuori finché torna stendibile
+ out.fr=0;out.out=1;for(let x=.5;x<=24;x+=.5){const w=warm(run(endS,'fr',x,r.tB),r.tB,r.E);if(w.o<=L.max){out.fr=x;out.out=Math.max(.5,Math.ceil(w.t*4)/4)}else break}
+ return out}
+function goCalc(r){const L=tol(r),has=k=>r.ph.some(p=>p.k===k),gp=S.gp==='fr'&&!has('fr')?'app':S.gp;
+ const tau=gp==='pu'?r.tP:gp==='fr'?r.tF:r.tB,s0=gp==='ok'?{e:r.E,T:r.Tend}:prefix(r,gp,S.ge);
+ const fin=s=>{const w=warm(s,tau,r.E);return {wait:Math.ceil(w.t*4)/4,st:w.o>L.max?'over':w.o>L.best?'edge':'ok'}};
+ const A=fin(run(s0,'room',S.gx,tau)),B=fin(run(s0,'fr',S.gx,tau));
+ let Xm=0;for(let x=.5;x<=24;x+=.5){const w=warm(run(s0,'fr',x,tau),tau,r.E);if(w.o<=L.max)Xm=x;else break}B.max=Xm;
+ const m=r.F?margins(r).more:0,planOK=!!r.F&&(gp==='fr'?S.ge+S.gx<=r.F+m:gp==='pu'&&S.ge>=.5);
+ const sc=x=>x.st==='over'?99:x.wait+(x.st==='edge'?1:0);
+ const pick=A.st==='over'&&B.st==='over'?null:((gp==='fr'||planOK)&&B.st!=='over')?'B':(A.st!=='over'&&sc(A)<=sc(B)+1.5)?'A':'B';
+ return {gp,A,B,pick,planOK}}
+
+/* ============ vista ============ */
+const svgX='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const svgB='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const svgG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+const pad3=n=>String(n).padStart(3,'0');
+const today=()=>{const d=new Date();return two(d.getDate())+'.'+two(d.getMonth()+1)};
+const seg=(k,opts,cls='')=>`<div class="seg ${cls}" role="group">${opts.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${l}</button>`).join('')}</div>`;
+// valore mostrato in un campo
+function fv(k){const f=FD[k];
+ if(k==='F')return hv(Fe());
+ if(k==='tw')return S.tw?String(S.tw):String(calc().Twa);
+ if(k==='myW')return S.myW?String(S.myW):'';
+ if(k==='at')return S.at;
+ return f.h?hv(S[k]):String(S[k]).replace('.',',')}
+const SUB={
+ F:()=>S.Fm==='auto'?'AUTO':'TUO · VUOTO=AUTO',
+ tw:()=>S.tw?'TUA · VUOTO=AUTO':'AUTO',
+ myW:()=>S.myW?'LA CONTROLLO':'FACOLTATIVA',
+ at:()=>{if(!S.at)return 'ES. 20:30';const c=clockOf(plan().ph);return c?dayOf(c.end).toUpperCase():''},
+ H:()=>'FINO AL FORNO'};
+const cell=(k,l,ph='')=>`<label class="c"><span>${l}</span><input data-k="${k}" value="${esc(fv(k))}" placeholder="${ph}" inputmode="${FD[k].clock?'numeric':'decimal'}" enterkeyhint="done" autocomplete="off" aria-label="${l}">${SUB[k]?`<small data-sub="${k}">${SUB[k]()}</small>`:''}</label>`;
+
+function mainHTML(){const st=STY[S.st];
+ return `<div class="wrap">
+ <header class="hd"><div><button class="eb" data-go="arch">SCHEDA N. ${pad3(S.no)} · ${today()}</button><h1>MADIA</h1></div>
+  <div class="acts"><button class="bx" data-go="tools">STRUMENTI</button><button class="bx ic" data-go="set" aria-label="Impostazioni">${svgG}</button></div></header>
+ <section><h2 class="s">01 — DATI</h2>
+  <div class="g3">
+   <button class="c span" data-go="stile"><span>STILE</span><b>${st.n}</b><small>TOCCA PER CAMBIARE</small></button>
+   ${cell('n',st.tray?'TEGLIE':'PANETTI')}${cell('w',st.tray?'G / TEGLIA':'PESO G')}${cell('idro','IDRATAZ. %')}
+   ${cell('H','ORE')}${cell('F','FRIGO H','auto')}${cell('T','STANZA °C')}
+   ${cell('salt','SALE G/L')}${cell('fat','OLIO G/L')}${cell('myW','W FARINA','—')}
+   ${cell('at','ORA INFORNATA','hh:mm')}${cell('tw','ACQUA °C','auto')}
+   <button class="c" data-set="calc" data-v="${S.calc==='conf'?'real':'conf'}"><span>CALCOLO</span><b style="font-size:15px">${S.calc==='conf'?'CONFRAT.':'REALIST.'}</b><small>TOCCA</small></button>
+  </div></section>
+ <div id="out">${outHTML(calc())}</div>
+ <button class="bx line" data-go="esito">CHIUDI LA SCHEDA E ARCHIVIALA</button>
+ </div>`}
+
+function yeastHelp(r){const y=r.fresh,L=[],sc=S.scale,dl=sc>=1?1:sc>=.1?.3:.05,maxD=.6*r.water/y,D=[1000,500,200,100,50,20].find(d=>d<=(y<.1?1000:100)&&d<=maxD);
+ if(y<dl&&D){const take=Math.round(y*D*10)/10;L.push(`Sciogli 1 g di lievito in ${D} g d'acqua (presa da quella della ricetta) e usane <b>${nf(take,take<10?1:0)} g</b>. Con la bilancia a passo ${nf(sc,sc<.1?2:sc<1?1:0)} g l'errore scende sotto il ${Math.max(1,Math.round(100*sc/take))}%.`)}
+ else if(y<dl)L.push('Dose molto piccola per così poca acqua: serve una bilancina da 0,01 g.');
+ else if(y<3*Math.max(sc,.1)&&sc>.01)L.push(`Con la bilancia a passo ${nf(sc,sc<1?1:0)} g pesi male ${nf(y,2)} g: arrotonda a ${nf(Math.round(y/sc)*sc,sc<1?1:0)} g o usa una bilancina.`);
+ if(y>=2)L.push(`Cubetto da 25 g: ${y>=25?nf(y/25,1)+' cubetti':y/25<.3?'circa un '+Math.round(25/y)+'° di cubetto':'circa il '+nf(y/25*100,0)+'% di un cubetto'}.`);
+ return L.length?`<div class="help">${L.map(t=>`<span>${t}</span>`).join('')}</div>`:''}
+const yd=y=>y<1?2:y<10?(S.scale<.1?2:1):0;
+
+function outHTML(r){const pct=g=>nf(g/r.flour*100,g/r.flour<.01?2:g/r.flour<.1?1:0),mg=margins(r),c=r.clock,ov=r.oven;
+ const rows=[[`Farina W ${r.W}`,'100',nf(r.flour)],[`Acqua ${r.Tw}°`,String(S.idro),nf(r.water)],['Sale',pct(r.salt),nf(r.salt)]];
+ if(r.fat)rows.push(['Olio',pct(r.fat),nf(r.fat)]);
+ let cum=0;const T=r.ph.map(p=>{const s=cum;cum+=p.h;return {...p,s}});
+ let prevDay='';const col1=x=>{if(!c)return x?hm(x):'SUBITO';const d=at(r,x-cum),dy=dayOf(d);const o=`<b class="m" style="font-size:14px;color:var(--ink)">${clk(d)}</b>${dy!==prevDay?`<small style="display:block;font-size:10px">${dy.toUpperCase()}</small>`:''}`;prevDay=dy;return o};
+ const warns=[];
+ if(r.pct>3||r.c<2)warns.push(['FUORI CAMPO','Con così poche ore la formula del lievito non è affidabile: allunga i tempi o alza la temperatura.']);
+ if(S.Fm==='man'&&S.F>Fe())warns.push(['FRIGO RIDOTTO',`Fuori dal frigo servono almeno ${fH(S.fout)}: con ${fH(S.H)} in tutto, al massimo ${fH(Fe())} di frigo.`]);
+ flourCheck(r).forEach(t=>warns.push([`W ${S.myW}`,t]));
+ if(ov.note)warns.push(['FORNO',ov.note]);
+ return `<section><h2 class="s">02 — PESA</h2>
+  <div class="tb m"><div class="tr th p3"><span>INGREDIENTE</span><span class="r">%</span><span class="r">GRAMMI</span></div>
+  ${rows.map(x=>`<div class="tr p3"><span>${x[0]}</span><span class="r sm">${x[1]}</span><b class="r big">${x[2]}</b></div>`).join('')}
+  <div class="tr p3 hi last"><span>Lievito fresco</span><span class="r sm">${pct(r.fresh)}</span><b class="r big ac">${nf(r.fresh,yd(r.fresh))}</b></div></div>
+  <div class="foot"><span>TOTALE ${nf(r.tot)} G</span><span>SECCO ${nf(r.dry,yd(r.dry))} G</span></div>
+  ${yeastHelp(r)}
+  <p class="help">${S.tw?`Con l'acqua a ${S.tw}° l'impasto parte a circa ${r.Td}°${Math.abs(r.Td-r.Tgo)>=3?` (meglio ${r.Tgo}°, con acqua a ${r.Twa}°)`:''}.`:`Acqua a ${r.Tw}° per avere l'impasto a ${r.Td}°.`} Farina W ${r.W}–${r.W+30}: ${r.Wby}.</p></section>
+ <section><h2 class="s">03 — TEMPI</h2>
+  <p style="margin:0 0 8px;font-size:15px">${c?`Inizia a impastare <b>${dayOf(c.start)} alle ${clk(c.start)}</b> per infornare <b>${dayOf(c.end)} alle ${clk(c.end)}</b>.`:`Dall'impasto al forno: <b>${hm(cum)}</b>. Per avere gli orari scrivi nei dati l'ora dell'infornata.`}</p>
+  <div class="tb"><div class="tr th t3"><span>${c?'ORA':'DOPO'}</span><span>FASE</span><span class="r">DURA</span></div>
+  ${T.map(p=>`<div class="tr t3"><span class="sm">${col1(p.s)}</span><span>${p.n}<small class="sm" style="display:block;font-size:11px">${p.d}</small></span><span class="r m" style="font-size:14px">${hm(p.h)}</span></div>`).join('')}
+  <div class="tr t3 last"><span class="sm ac" style="font-weight:700">${col1(cum)}</span><span><b>Inforna</b><small class="sm" style="display:block;font-size:11px">platea ${ov.p}° · cielo ${ov.c}°</small></span><span class="r m" style="font-size:14px">${fS(ov.t)}</span></div></div>
+  <button class="foot" data-go="s3" style="border:0;background:none;width:100%;text-align:left;padding:8px 0;min-height:44px"><span>SE TARDI: FINO A +${hm(mg.lateM)} · SE È PRONTO: IN FRIGO ${mg.fr?hm(mg.fr):'NO'}</span><span aria-hidden="true">→</span></button>
+  <p class="help" style="margin-top:0">${esc(ov.how)}</p></section>
+ ${warns.map(w=>`<p class="warn"><b>${w[0]}</b>${w[1]}</p>`).join('')}
+ <p class="note">${warns.length?'NOTE: stime, guarda sempre l\'impasto.':'NOTE: nessun avviso. Stime: guarda sempre l\'impasto.'}</p>`}
+
+/* ---- schermate sopra la scheda ---- */
+const head=(code,title,back)=>`<header class="hd"><div><span class="eb">${code}</span><h1>${title}</h1></div><button class="bx ic" data-go="${back||''}" aria-label="${back?'Indietro':'Chiudi'}">${back?svgB:svgX}</button></header>`;
+function viewHTML(r){const v=UI.v;
+ if(v==='stile')return `<div class="wrap">${head('SCHEDA N. '+pad3(S.no),'STILE')}<div class="tb">${Object.entries(STY).map(([k,s])=>`<button class="lk" data-stile="${k}" style="grid-template-columns:1fr 20px" aria-pressed="${S.st===k}"><span><b>${s.n}${S.st===k?' <span class="ac m" style="font-size:12px">· ATTUALE</span>':''}</b><small>${s.tray?'TEGLIA ':''}${s.w} G · ACQUA ${s.idro}% · ${s.H} H${s.fat?' · OLIO '+s.fat:''}</small></span><span class="m" aria-hidden="true">→</span></button>`).join('')}</div>
+  <p class="note">Scegliere uno stile rimette acqua, sale, olio, peso e ore tipici. Il frigo torna su automatico.</p></div>`;
+ if(v==='tools'){const m=margins(r);return `<div class="wrap">${head('SCHEDA N. '+pad3(S.no)+' · IN CORSO','STRUMENTI')}
+  <p class="sm" style="margin:0">PARTONO DA DOVE SEI. NON MODIFICANO LA SCHEDA.</p>
+  <section><h2 class="s">MENTRE IMPASTI</h2><div class="tb">
+   ${lk('s1','S1','Devo uscire','FUORI O FRIGO · QUANTO PUÒ RESTARCI')}${lk('s3','S2','Margini','SE TARDI · SE ANTICIPI · SE È PRONTO')}</div></section>
+  <div class="g2 m" style="font-size:12px">${[['SE TARDI','+'+hm(m.lateB)+' / +'+hm(m.lateM)],['SE ANTICIPI',m.early?'−'+hm(m.earlyB)+' / −'+hm(m.early):'NO'],...(r.F?[['PIÙ FRIGO',m.more?'+'+hm(m.more):'NO']]:[]),['PRONTO, IN FRIGO',m.fr?hm(m.fr)+' · FUORI '+hm(m.out):'NO']].map(x=>`<span class="c" style="font-size:12px;color:var(--ink2)">${x[0]}</span><b class="c" style="font-size:13px">${x[1]}</b>`).join('')}</div>
+  <section><h2 class="s">PRIMA DI IMPASTARE</h2><div class="tb">${lk('s4','S3','Miscela farine','W RISULTANTE · DOSI PER UN W')}</div></section>
+  <section><h2 class="s">DOPO</h2><div class="tb">${lk('arch','S4','Archivio schede',A.length?A.length+(A.length===1?' SCHEDA':' SCHEDE')+' · ESITI':'ANCORA VUOTO')}</div></section></div>`}
+ if(v==='s1'){const ph=[['pu','PUNTATA'],...(r.F?[['fr','FRIGO']]:[]),['app','APPRETTO'],['ok','PRONTO']];if(!r.F&&S.gp==='fr')S.gp='app';
+  return `<div class="wrap">${head('S1','DEVO USCIRE','tools')}
+  <section><h2 class="s">01 — DOVE SEI</h2>${seg('gp',ph)}
+   <div class="g2" style="border-top:0">${S.gp==='ok'?'':cell('ge','CI SEI DA (ORE)')}${cell('gx','STAI VIA (ORE)')}</div></section>
+  <section><h2 class="s">02 — AL RITORNO</h2><div id="vres">${s1HTML(r)}</div></section>
+  <p class="note">NOTE: le fasi prima di questa seguono la scheda. Stima: conferma con la prova del dito (l'impronta risale piano: è pronto).</p></div>`}
+ if(v==='s3')return `<div class="wrap">${head('S2','MARGINI','tools')}${s3HTML(r)}</div>`;
+ if(v==='s4')return `<div class="wrap">${head('S3','MISCELA FARINE','tools')}<p class="sm" style="margin:0">SOLO INFORMATIVO: NON CAMBIA LA SCHEDA.</p>
+  <section><h2 class="s">01 — FARINE</h2><div class="mx">${M.rows.map((x,i)=>`<label class="c"><span>NOME</span><input data-m="n" data-i="${i}" value="${esc(x.n)}" placeholder="Farina ${i+1}" aria-label="Nome farina ${i+1}"></label><label class="c"><span>W</span><input data-m="w" data-i="${i}" value="${x.w||''}" inputmode="numeric" aria-label="W farina ${i+1}"></label><label class="c"><span>G</span><input data-m="g" data-i="${i}" value="${x.g||''}" inputmode="numeric" aria-label="Grammi farina ${i+1}"></label>${M.rows.length>2?`<button class="del" data-mx="del" data-i="${i}" aria-label="Togli farina ${i+1}">−</button>`:'<span class="del" style="display:block"></span>'}`).join('')}</div>
+  ${M.rows.length<6?`<button class="bx line" style="border-top:0" data-mx="add">+ AGGIUNGI FARINA</button>`:''}</section>
+  <div id="vres">${s4HTML()}</div>
+  <section><h2 class="s">03 — VOGLIO UN W PRECISO</h2><div class="g2"><label class="c"><span>W CHE VOGLIO</span><input data-m="target" value="${M.target}" inputmode="numeric" aria-label="W che voglio"></label><span class="c sm" style="justify-content:center">CON LE PRIME DUE FARINE</span></div><div id="vres2">${splitHTML()}</div></section>
+  <p class="note">NOTE: W della miscela = media dei W pesata sulle quantità (metodo della croce). È una stima: la forza vera può scostarsi un po'.</p></div>`;
+ if(v==='set')return setHTML(r);
+ if(v==='arch')return archHTML();
+ if(v==='esito')return esitoHTML(r);
+ return ''}
+const lk=(go,code,t,s)=>`<button class="lk" data-go="${go}"><span class="m">${code}</span><span><b>${t}</b><small>${s}</small></span><span class="m" aria-hidden="true">→</span></button>`;
+const now=h=>{const d=new Date(Date.now()+h*36e5);return clk(d)};
+function s1HTML(r){const g=goCalc(r),it=r.st.tray?'la teglia':g.gp==='pu'?'l\'impasto':'il panetto';
+ const lA=g.gp==='fr'?'Toglierlo adesso':'Lasciarlo fuori',lB=g.gp==='fr'?'Lasciarlo in frigo':'In frigo adesso';
+ const val=(x,pl)=>x.st==='over'?'—':pl?'COME PREV.':'+'+hm(x.wait);
+ const sub=(x,on,pl)=>(x.st==='over'?'OLTRE: SI SGONFIA E SI STRAPPA':pl?`POI SEGUI LA SCHEDA · O STENDI DOPO +${hm(x.wait)}`:(on?'CONSIGLIATO · ':'')+(x.st==='edge'?'AL LIMITE · ':'')+`TORNI ${now(S.gx)} · STENDI ${now(S.gx+x.wait)}`)+(x.max!==undefined?`<br>IN FRIGO PUÒ RESTARCI FINO A ${x.max?hm(x.max):'0:00'}${x.max>=24?' (OLTRE IL GLUTINE SI STANCA)':''}`:'');
+ const row=(l,x,on,pl,last)=>`<div class="tr k2${on?' hi':''}${last?' last':''}"><span><b style="display:block;font-size:17px;font-weight:${on?700:500}">${l}</b><span class="sm${on?' ac':''}" style="font-size:11px;font-weight:${on?700:400}">${sub(x,on,pl)}</span></span><b class="r big"${x.st==='over'?' style="color:var(--off)"':''}>${val(x,pl)}</b></div>`;
+ return `<div class="tb"><div class="tr th k2"><span>SCELTA</span><span class="r">AL RITORNO, PRIMA DI STENDERE</span></div>
+  ${row(lB,g.B,g.pick==='B',g.planOK&&g.B.st!=='over')}${row(lA,g.A,g.pick==='A',false,true)}</div>
+  ${g.pick?'':`<p class="warn" style="margin-top:8px"><b>TUTTE E DUE OLTRE</b>Esci per meno tempo, o mettilo in frigo e accetta una pizza un po' meno alveolata.</p>`}
+  ${g.gp==='pu'&&!r.st.tray?`<p class="help">Ricordati lo staglio, almeno 1 ora prima di stendere.</p>`:''}
+  <p class="help">Il tempo a destra è quanto tenere ${it} fuori dal frigo dopo il ritorno, poi stendi.</p>`}
+function s3HTML(r){const m=margins(r),c=r.clock,ap=r.ph[r.ph.length-1].h,lo=r.st.tray?'la':'lo';
+ const t=x=>c?(x<0?'dalle ':'alle ')+clk(at(r,x)):(x<0?'−':'+')+hm(Math.abs(x)),u=x=>c?'fino '+t(x):'fino a '+t(x);
+ const Q=[['Se tardo a infornare?',`Lascia${lo} fuori, coperto: è perfetto ${u(m.lateB)}, accettabile ${u(m.lateM)}. Dopo comincia a cedere.`,'+'+hm(m.lateM)],
+  ['Posso stendere prima?',m.early?`Sì, ${c?t(-m.early):'fino a '+t(-m.early)}${m.earlyB?` (meglio non prima ${c?'delle '+clk(at(r,-m.earlyB)):'di '+t(-m.earlyB)})`:''}: viene un po' meno alveolata.`:(r.F?'No: appena uscito dal frigo deve prima tornare in temperatura.':'No: è ancora indietro.'),m.early?'−'+hm(m.early):'NO'],
+  ...(r.F?[['Posso lasciarlo di più in frigo?',m.more?`Sì, fino a ${hm(m.more)} in più. Poi appretto normale (${hm(ap)}) e inforni ${hm(m.more)} dopo${c?`, alle ${clk(at(r,m.more))}`:''}.`:'No: è già al limite, tiralo fuori all\'ora prevista.',m.more?'+'+hm(m.more):'NO']]:[]),
+  ['È pronto ma non posso infornare?',m.fr?`Mettilo in frigo: regge fino a ${hm(m.fr)}${m.fr>=24?' (oltre il glutine si stanca)':''}. Tiralo fuori ${hm(m.out)} prima di stendere.`:'Il frigo non conviene: inforna appena puoi.',m.fr?hm(m.fr):'NO']];
+ return `<p class="sm" style="margin:0">${c?'ORARI VERI, PARTENDO DA INFORNA '+clk(c.end):'RISPETTO ALLA FINE DELL\'APPRETTO, SENZA CAMBIARE LA SCHEDA'}</p>
+ <div class="tb">${Q.map((x,i,a)=>`<div class="tr k2${i===a.length-1?' last':''}" style="padding:12px 0"><span><b style="display:block;font-size:17px">${x[0]}</b><span style="font-size:15px">${x[1]}</span></span><b class="r big" style="align-self:start">${x[2]}</b></div>`).join('')}</div>
+ <p class="note">NOTE: stime dal motore della scheda${S.myW?`, conta anche la W ${S.myW}`:''}. Se la stanza si scalda, tutto va più veloce.</p>`}
+function mixCalc(){const rs=M.rows.filter(x=>x.g>0&&x.w>0),tot=rs.reduce((a,x)=>a+x.g,0);if(!tot)return null;
+ const W=rs.reduce((a,x)=>a+x.w*x.g,0)/tot,capEq=linT(inv(W_H),W);return {tot,W,capEq,capFr:capEq/.55,capI:linT(inv(W_I),W)}}
+const wCat=w=>w<170?'debole: biscotti, frolle, grissini':w<260?'media: pizza breve, pane':w<350?'forte: lunga maturazione':'speciale: rinforzo, grandi lievitati';
+function s4HTML(){const c=mixCalc();if(!c)return '<p class="note">Scrivi W e grammi di almeno una farina.</p>';
+ return `<section><h2 class="s">02 — RISULTATO · ${nf(c.tot)} G</h2><div class="bar" aria-hidden="true">${M.rows.map(x=>x.g>0&&x.w>0?`<i style="flex:${x.g/c.tot} 0 0"></i>`:'').join('')}</div>
+ <div class="tb m">${[['W DELLA MISCELA','W '+Math.round(c.W)],['CHE FARINA È',wCat(c.W)],['REGGE A TEMP. AMBIENTE',c.capEq>=100?'100 H E OLTRE':'CIRCA '+hv(Math.round(c.capEq*2)/2)+' H'],['REGGE QUASI TUTTO IN FRIGO',c.capFr>=96?'96 H E OLTRE':'CIRCA '+hv(Math.round(c.capFr*2)/2)+' H'],['ACQUA CHE ASSORBE BENE','FINO AL '+Math.round(c.capI)+'%']].map((x,i,a)=>`<div class="tr k2${i===a.length-1?' last':''}"><span class="sm">${x[0]}</span><b class="r" style="font-size:14px;max-width:190px">${x[1]}</b></div>`).join('')}</div>
+ <p class="help">«Regge» è il tempo massimo dall'impasto alla stesura prima che il glutine ceda.</p></section>`}
+function splitHTML(){const a=M.rows[0],b=M.rows[1],T=M.target,lo=Math.min(a.w,b.w),hi=Math.max(a.w,b.w),c=mixCalc();
+ if(a.w===b.w)return '<p class="help">Le prime due farine hanno lo stesso W: cambiane uno.</p>';
+ if(T<=lo||T>=hi)return `<p class="help">Con W ${a.w} e W ${b.w} ottieni solo un W fra ${lo} e ${hi}.</p>`;
+ const pa=(b.w-T)/(b.w-a.w),tot=c?c.tot:1000,ga=Math.round(tot*pa),gb=tot-ga;
+ return `<div class="tb m" style="border-top:0">${[[a.n||'Farina 1',ga,pa],[b.n||'Farina 2',gb,1-pa]].map((x,i)=>`<div class="tr p3${i?' last':''}"><span>${esc(x[0])}</span><span class="r sm">${Math.round(x[2]*100)}%</span><b class="r big">${nf(x[1])}</b></div>`).join('')}</div>
+ <button class="bx line" style="margin-top:8px" data-mx="apply">METTI QUESTE DOSI NELLE FARINE</button>`}
+function setHTML(r){return `<div class="wrap">${head('VALGONO PER OGNI SCHEDA','IMPOSTAZIONI')}
+ <section><h2 class="s">A — CALCOLO DEL LIEVITO</h2>${seg('calc',[['conf','<b>CONFRATERNITA</b><span>Formula verificata, frigo a un decimo</span>'],['real','<b>REALISTICO</b><span>Conta quanto l\'impasto ci mette a scaldarsi e raffreddarsi</span>']],'two')}
+  ${S.calc==='real'?`<div class="row" style="border-bottom:3px solid var(--ink)"><span>In frigo va<small>${S.rin==='panetti'?'OGNI PANETTO NEL SUO CONTENITORE':'TUTTO L\'IMPASTO INSIEME'}</small></span>${seg('rin',[['massa','MASSA'],['panetti','PANETTI']])}</div>`:''}
+  <p class="help">Nel caso tipico danno la stessa dose; cambiano con masse grandi e frighi corti. Gli strumenti usano sempre il modello realistico.</p></section>
+ <section><h2 class="s">B — CUCINA</h2>${seg('oven',Object.entries(OVENS).map(([k,n])=>[k,n.toUpperCase()]))}
+  <div class="g2" style="border-top:0">${S.oven==='legna'?'<span class="c sm">LEGNA: TEMPERATURE DELLO STILE</span>':cell(S.oven==='elettrico'?'emax':'tmax',S.oven==='elettrico'?'FORNETTO MAX °C':'FORNO MAX °C')}${cell('ft','FRIGO °C, MISURATO')}</div>
+  <div style="margin-top:-1.5px">${seg('meth',Object.entries(METH).map(([k,m])=>[k,m.n.toUpperCase()+' +'+m.f+'°']))}</div></section>
+ <section><h2 class="s">C — REGOLE</h2><div class="tb">
+  <div class="row"><span>Puntata senza frigo<small>${S.split==='stg'?'2 ORE COME IL DISCIPLINARE STG':'55% PUNTATA, 45% APPRETTO'}</small></span>${seg('split',[['prop','55/45'],['stg','STG']])}</div>
+  <div class="row"><span>Fuori dal frigo, minimo<small>IMPASTO, PUNTATA E APPRETTO</small></span>${cell('fout','ORE')}</div></div></section>
+ <section><h2 class="s">D — VISTA</h2><div class="tb">
+  <div class="row"><span>Bilancia<small>IL PASSO PIÙ PICCOLO</small></span>${seg('scale',[[1,'1 G'],[.1,'0,1'],[.01,'0,01']])}</div>
+  <div class="row"><span>Tema</span>${seg('theme',[['auto','AUTO'],['light','CARTA'],['dark','LAVAGNA']])}</div></div></section>
+ <section><h2 class="s">E — SCHEDA</h2><button class="bx line" data-reset="1">${UI.del==='reset'?'TOCCA ANCORA PER CONFERMARE':'RIMETTI I DATI TIPICI DELLO STILE'}</button></section>
+ <section><h2 class="s">F — BACKUP</h2><p class="help" style="margin:0 0 8px">Ogni indirizzo tiene i suoi dati. Per spostarli (per esempio dall'app in Claude a quella installata): copia qui, incolla là.</p>
+  <button class="bx line" data-bk="copy">${UI.bk==='ok'?'COPIATO: ORA INCOLLALO NELL\'ALTRA APP':'COPIA IL BACKUP'}</button>
+  ${UI.bk==='show'?`<textarea readonly aria-label="Backup" style="margin-top:8px" id="bkout">${esc(JSON.stringify({madia:1,S,A,M}))}</textarea><p class="help">Non riesco a copiare da qui: tieni premuto sul testo e copialo.</p>`:''}
+  <textarea id="bkin" placeholder="Incolla qui un backup di Madia" aria-label="Incolla un backup" style="margin-top:8px"></textarea>
+  <button class="bx line" style="margin-top:-1.5px" data-bk="load">CARICA IL BACKUP</button>${UI.bk==='bad'?'<p class="warn" style="margin-top:8px"><b>NON VALIDO</b>Non sembra un backup di Madia.</p>':UI.bk==='loaded'?'<p class="help">Caricato: schede, archivio e miscela sono quelli del backup.</p>':''}</section></div>`}
+function archHTML(){return `<div class="wrap">${head('S4 · '+A.length+(A.length===1?' SCHEDA':' SCHEDE'),'ARCHIVIO','tools')}
+ ${A.length?`<div class="tb">${A.slice().reverse().map(x=>{const s=x.s,st=STY[s.st]||STY.contemporanea,d=new Date(x.d);
+  return `<div class="ar"><div class="m" style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>N. ${pad3(x.no)}</b><span class="sm">${two(d.getDate())}.${two(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}</span></div>
+  <div style="font-size:15px"><b>${st.n}</b> · ${s.n}×${s.w} g · ${s.idro}% · ${hv(s.H)} h${x.o&&x.o.F?' ('+hv(x.o.F)+' frigo)':''} · ${s.T}°${x.o?` · lievito ${nf(x.o.y,yd(x.o.y))} g`:''}</div>
+  ${x.tags&&x.tags.length?`<div>${x.tags.map(t=>`<span class="tg${t==='PERFETTA'?' ok':''}">${esc(t)}</span>`).join('')}</div>`:''}
+  ${x.nota?`<div class="help" style="margin:0">${esc(x.nota)}</div>`:''}
+  <div class="acts"><button class="bx" data-ar="open" data-no="${x.no}">RIAPRI</button><button class="bx" data-ar="del" data-no="${x.no}">${UI.del===x.no?'CONFERMA':'ELIMINA'}</button></div></div>`}).join('')}</div>`:'<p class="note">Ancora vuoto. Quando hai infornato, chiudi la scheda dalla pagina principale e segna com\'è venuta.</p>'}
+ <p class="note">NOTE: «Riapri» copia i dati di quella scheda nella scheda di adesso. Gli esiti servono a tarare le stime sulla tua cucina.</p></div>`}
+function esitoHTML(r){return `<div class="wrap">${head('SCHEDA N. '+pad3(S.no),'COM\'È VENUTA')}
+ <section><h2 class="s">01 — ESITO</h2><div class="tags">${TAGS.map(t=>`<button data-tag="${t}" aria-pressed="${UI.es.tags.includes(t)}">${t}</button>`).join('')}</div></section>
+ <section><h2 class="s">02 — NOTE</h2><textarea id="nota" data-nota="1" placeholder="Per esempio: tolta dal frigo tardi, cornicione basso" aria-label="Note">${esc(UI.es.nota)}</textarea></section>
+ <section><h2 class="s">03 — SALVA</h2><p class="help" style="margin:0 0 8px">Salvo la scheda N. ${pad3(S.no)} con i dati di adesso (${STY[S.st].n}, ${S.n}×${S.w} g, lievito ${nf(r.fresh,yd(r.fresh))} g). La prossima è la N. ${pad3(S.no+1)}, con gli stessi dati.</p>
+  <button class="bx full" data-arch="save">ARCHIVIA LA SCHEDA</button></section></div>`}
+
+/* ============ disegno ============ */
+const app=$('#app');
+function theme(){const t=S.theme;if(t==='auto')document.documentElement.removeAttribute('data-madia');else document.documentElement.setAttribute('data-madia',t)}
+function render(){theme();const r=calc();app.innerHTML=mainHTML()+(UI.v?`<div class="ov" role="dialog" aria-modal="true">${viewHTML(r)}</div>`:'');document.body.classList.toggle('lock',!!UI.v)}
+function refresh(){const r=calc(),o=$('#out');if(o)o.innerHTML=outHTML(r);const v=UI.v,vr=$('#vres');
+ if(vr){if(v==='s1')vr.innerHTML=s1HTML(r);else if(v==='s4'){vr.innerHTML=s4HTML();const v2=$('#vres2');if(v2)v2.innerHTML=splitHTML()}}
+ document.querySelectorAll('[data-sub]').forEach(e=>{e.textContent=SUB[e.dataset.sub]()});
+ document.querySelectorAll('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=fv(i.dataset.k)})}
+function go(v){UI.v=v||null;UI.del=null;UI.bk=null;render();const ov=$('.ov');if(ov)ov.scrollTop=0}
+
+/* ============ campi ============ */
+function parse(k,str){const f=FD[k];str=String(str).trim().toLowerCase();
+ if(f.auto&&(str===''||str==='—'||str==='-'||str[0]==='a'))return {ok:1,auto:1};
+ if(f.clock){const m=str.match(/^(\d{1,2})(?:[:.,h ]?(\d{2}))?$/);if(!m)return {ok:0};const a=+m[1],b=+(m[2]||0);return a>23||b>59?{ok:0}:{ok:1,v:two(a)+':'+two(b)}}
+ let v;if(f.h&&str.includes(':')){const[a,b]=str.split(':');v=(+a||0)+(+b||0)/60}else v=parseFloat(str.replace(',','.'));
+ if(!isFinite(v))return {ok:0};v=f.int?Math.round(v):Math.round(v*100)/100;return {ok:1,v,inR:v>=f.lo&&v<=f.hi}}
+function apply(k,p,final){const f=FD[k];
+ if(p.auto){if(k==='F')S.Fm='auto';else S[k]=k==='at'?'':0;return true}
+ if(f.clock){S[k]=p.v;return true}
+ if(!p.inR&&!final)return false;let v=clamp(p.v,f.lo,f.hi);
+ if(k==='F'){S.Fm='man';S.F=v;return true}
+ S[k]=v;return true}
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){const p=parse(t.dataset.k,t.value);if(p.ok&&apply(t.dataset.k,p,false)){save();refresh()}return}
+ if(t.dataset.m){const k=t.dataset.m,i=+t.dataset.i;if(k==='n')M.rows[i].n=t.value.slice(0,30);else{const v=parseInt(t.value,10);if(k==='target'){if(v>=100&&v<=500)M.target=v}else M.rows[i][k]=isFinite(v)?clamp(v,0,k==='w'?500:20000):0}
+  put(MKEY,M);if(k!=='n'||i<2)refresh();return}
+ if(t.dataset.nota)UI.es.nota=t.value.slice(0,500)});
+app.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;const p=parse(t.dataset.k,t.value);if(p.ok)apply(t.dataset.k,p,true);save();t.value=fv(t.dataset.k);refresh()});
+app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&(t.dataset.k||t.dataset.m)&&t.dataset.m!=='n'){setTimeout(()=>{try{t.select()}catch(x){}},0)}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.v){const b=$('.ov .hd .bx');go(b?b.dataset.go:null)}});
+
+/* ============ tocchi ============ */
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('go' in d){go(d.go);return}
+ if(d.set){const k=d.set;S[k]=k==='scale'?+d.v:d.v;save();if(k==='gp'&&d.v==='ok'){}render();return}
+ if(d.stile){const s=STY[d.stile];Object.assign(S,{st:d.stile,idro:s.idro,salt:s.salt,fat:s.fat,w:s.w,H:s.H,Fm:'auto'});save();go(null);return}
+ if(d.reset){if(UI.del!=='reset'){UI.del='reset';render();return}const s=STY[S.st];Object.assign(S,{idro:s.idro,salt:s.salt,fat:s.fat,w:s.w,H:s.H,Fm:'auto',n:4,T:20,myW:0,tw:0,at:''});save();go(null);return}
+ if(d.tag){const i=UI.es.tags.indexOf(d.tag);if(i<0)UI.es.tags.push(d.tag);else UI.es.tags.splice(i,1);b.setAttribute('aria-pressed',String(i<0));return}
+ if(d.arch==='save'){const r=calc(),keys=['st','n','w','idro','salt','fat','H','Fm','F','T','myW','tw','at'],s={};keys.forEach(k=>s[k]=S[k]);
+  A.push({no:S.no,d:Date.now(),s,o:{F:r.F,y:r.fresh,fl:r.flour,calc:S.calc,ft:S.ft},tags:UI.es.tags.slice(),nota:UI.es.nota.trim()});put(AKEY,A);
+  S.no++;save();UI.es={tags:[],nota:''};go('arch');return}
+ if(d.ar){const no=+d.no,x=A.find(a=>a.no===no);if(!x)return;
+  if(d.ar==='open'){S=clean({...S,...x.s});save();go(null);return}
+  if(d.ar==='del'){if(UI.del!==no){UI.del=no;render();return}A=A.filter(a=>a.no!==no);put(AKEY,A);UI.del=null;render();return}}
+ if(d.bk==='copy'){const t=JSON.stringify({madia:1,S,A,M});const ok=()=>{UI.bk='ok';render()},no=()=>{UI.bk='show';render()};try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}return}
+ if(d.bk==='load'){try{const o=JSON.parse(($('#bkin')||{}).value||'');if(!o||o.madia!==1||!o.S)throw 0;S=clean(o.S);A=Array.isArray(o.A)?o.A.filter(x=>x&&x.s):[];if(o.M&&Array.isArray(o.M.rows)&&o.M.rows.length>=2)M={rows:o.M.rows.slice(0,6).map(r=>({n:String(r.n||'').slice(0,30),w:clamp(+r.w||0,0,500),g:clamp(+r.g||0,0,20000)})),target:clamp(+o.M.target||280,100,500)};save();put(AKEY,A);put(MKEY,M);UI.bk='loaded'}catch(x){UI.bk='bad'}render();return}
+ if(d.mx){if(d.mx==='add'&&M.rows.length<6)M.rows.push({n:'',w:250,g:0});
+  else if(d.mx==='del'&&M.rows.length>2)M.rows.splice(+d.i,1);
+  else if(d.mx==='apply'){const a=M.rows[0],c=M.rows[1],tot=(mixCalc()||{tot:1000}).tot,pa=(c.w-M.target)/(c.w-a.w);if(isFinite(pa)&&pa>0&&pa<1){a.g=Math.round(tot*pa);c.g=tot-a.g;M.rows.slice(2).forEach(x=>x.g=0)}}
+  put(MKEY,M);render();return}});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* il punto in cui eri resta anche se la pagina si ricarica */
+const h=window.claude&&window.claude.hot;
+if(h){try{h.snapshot(()=>({v:UI.v}))}catch(x){}}
+const start=d=>{if(d&&typeof d.v==='string'&&['stile','tools','s1','s3','s4','set','arch','esito'].includes(d.v))UI.v=d.v;render()};
+if(h&&h.ready)h.ready(start);else start(h&&h.data||{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
